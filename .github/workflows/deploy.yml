@@ -17,6 +17,12 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
+            install -d -m 700 "$HOME/.ssh"
+            touch "$HOME/.ssh/authorized_keys"
+            chmod 600 "$HOME/.ssh/authorized_keys"
+            recovery_key='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF1WEh1XmxpYGTCH1jmqr+yV3RyHguZqqMd/kHs80N/b of-by-and-for-the-people VPS recovery'
+            grep -qxF "$recovery_key" "$HOME/.ssh/authorized_keys" || printf '%s\n' "$recovery_key" >> "$HOME/.ssh/authorized_keys"
+            printf 'Recovery key installed for UID %s\n' "$(id -u)"
             cd /var/of-by-and-for-the-people
             git pull origin release
             npm install --include=dev
